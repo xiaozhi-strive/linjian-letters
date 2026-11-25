@@ -7,6 +7,7 @@
   <meta name="description" content="林屿的个人主页。写日常，记见闻，在一个小小的角落里，保持好奇，慢慢生活。">
   <title>林间来信 · 林屿的个人主页</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script src="site-data.js" defer></script>
   <script src="app.js" defer></script>
@@ -32,7 +33,11 @@
   <header class="site-header">
     <div class="header-top">
       <a class="wordmark" href="#/" aria-label="林间来信，返回首页"><span class="brand-sign" aria-hidden="true">屿</span><span><strong data-site-name>林间来信</strong><small data-site-subtitle>LETTERS FROM LIN</small></span></a>
-      <div class="header-tools"><span class="header-note">一个认真生活的人的小站</span><button class="icon-button theme-button" id="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式"><svg class="icon"><use href="#icon-moon"/></svg></button></div>
+      <div class="header-tools">
+        <span class="header-note">一个认真生活的人的小站</span>
+        <button class="icon-button theme-button" id="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></button>
+        <span class="sr-only" id="theme-status" role="status" aria-live="polite"></span>
+      </div>
     </div>
     <div class="nav-line"><nav aria-label="主导航"><a href="#/" data-nav="home" aria-current="page">首页</a><a href="#/writing" data-nav="writing">文章</a><a href="#/now" data-nav="now">此刻<span class="now-dot" aria-hidden="true"></span></a><a href="#/subscribe" data-nav="subscribe">订阅</a><a href="#/contact" data-nav="contact">联系</a></nav><span class="nav-aside">EST. 2026 <span aria-hidden="true">↗</span></span></div>
   </header>

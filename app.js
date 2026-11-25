@@ -6,12 +6,12 @@
   const posts = site.posts.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
   const postMap = new Map(posts.map(function (post) { return [post.slug, post]; }));
   const main = document.getElementById('main');
-  const themeButton = document.getElementById('theme-toggle');
   const toast = document.getElementById('toast');
   const progress = document.querySelector('#reading-progress span');
   const backTop = document.getElementById('back-top');
   const filters = { query: '', category: '全部' };
   let currentRoute = '';
+  let archiveReturnHref = '#/writing';
   let isArticle = false;
   let toastTimer;
   let scrollQueued = false;
@@ -69,7 +69,7 @@
     const categories = ['全部', '精选'].concat(Array.from(new Set(posts.map(function (post) { return post.category; }))));
     const category = params.get('category');
     filters.category = category && categories.includes(category) ? category : '全部';
-    filters.query = '';
+    filters.query = (params.get('q') || '').slice(0, 80);
     return '<div class="page writing-page">' + titleMarkup('NOTES ALONG THE WAY', '文章', '一些关于日常、阅读、行走和小小折腾的记录。<br>不着急，随便翻翻。') +
       '<section class="archive-tools" aria-label="文章搜索与筛选"><label class="search-box">' + icon('search') +
       '<span class="sr-only">搜索文章</span><input id="article-search" type="search" placeholder="找一篇文章，或一个关键词…" autocomplete="off" maxlength="80" value="' + esc(filters.query) + '"><span class="search-key" aria-hidden="true">/</span></label>' +
@@ -84,9 +84,19 @@
       return (filters.category === '全部' || (filters.category === '精选' ? post.featured : post.category === filters.category)) && (!query || text.includes(query));
     });
   }
-  function renderArchive() {
+  function archiveHref() {
+    const params = new URLSearchParams();
+    if (filters.category !== '全部') params.set('category', filters.category);
+    if (filters.query) params.set('q', filters.query);
+    return '#/writing' + (params.size ? '?' + params.toString() : '');
+  }
+  function renderArchive(syncUrl) {
     const target = document.getElementById('archive-results');
     if (!target) return;
+    archiveReturnHref = archiveHref();
+    if (syncUrl !== false && location.hash !== archiveReturnHref) {
+      history.replaceState(history.state, '', archiveReturnHref);
+    }
     const filtered = filteredPosts();
     document.getElementById('archive-count').textContent = '共 ' + filtered.length + ' 篇文章' + (filters.category !== '全部' ? ' · ' + filters.category : '');
     document.querySelectorAll('[data-category]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.category === filters.category)); });
@@ -117,7 +127,7 @@
   }
   function postPage(post) {
     const next = posts[(posts.indexOf(post) + 1) % posts.length];
-    return '<article class="page article-page"><header class="post-header"><a class="back-link" href="#/writing">' + icon('arrow') + '返回文章列表</a><span class="eyebrow">' + esc(post.category) + ' / FIELD NOTES</span>' +
+    return '<article class="page article-page"><header class="post-header"><a class="back-link" href="' + esc(archiveReturnHref) + '">' + icon('arrow') + '返回文章列表</a><span class="eyebrow">' + esc(post.category) + ' / FIELD NOTES</span>' +
       '<h1 tabindex="-1">' + esc(post.title) + '</h1><div class="article-meta"><time datetime="' + post.date + '">' + readDate(post.date) + '</time><span class="meta-dot">·</span><span>' + esc(site.author) +
       '</span><span class="meta-dot">·</span><span>约 ' + post.minutes + ' 分钟阅读</span></div></header><p class="article-intro">' + esc(post.excerpt) + '</p><div class="prose article-body">' +
       post.sections.map(function (section) {
@@ -161,11 +171,11 @@
   }
 
   function routePage(firstLoad) {
-    let route;
-    try { route = decodeURIComponent(location.hash.replace(/^#/, '') || '/'); }
-    catch (_) { route = '/not-found'; }
+    const route = location.hash.replace(/^#/, '') || '/';
     const splitAt = route.indexOf('?');
-    const pathname = splitAt === -1 ? route : route.slice(0, splitAt);
+    let pathname;
+    try { pathname = decodeURIComponent(splitAt === -1 ? route : route.slice(0, splitAt)); }
+    catch (_) { pathname = '/not-found'; }
     const query = splitAt === -1 ? '' : route.slice(splitAt + 1);
     let markup;
     let section = 'home';
@@ -189,7 +199,7 @@
       else link.removeAttribute('aria-current');
     });
     document.querySelector('meta[name="description"]').content = isArticle ? postMap.get(pathname.slice(6)).excerpt : site.description;
-    if (pathname === '/writing') renderArchive();
+    if (pathname === '/writing') renderArchive(false);
     if (!firstLoad) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       const heading = main.querySelector('h1');
@@ -233,19 +243,6 @@
       clearTimeout(timeout);
     }
   }
-  function applyTheme(theme, save) {
-    document.documentElement.dataset.theme = theme;
-    const dark = theme === 'dark';
-    const label = dark ? '切换浅色模式' : '切换深色模式';
-    themeButton.setAttribute('aria-label', label);
-    themeButton.title = label;
-    themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#202726' : '#faf9f6';
-    if (save) {
-      try { localStorage.setItem('letters-from-lin-theme', theme); }
-      catch (_) { showToast('已切换主题；当前浏览器无法保存偏好。'); }
-    }
-  }
   function updateScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
     progress.style.width = isArticle && max > 0 ? Math.min(100, scrollY / max * 100) + '%' : '0%';
@@ -285,10 +282,6 @@
   document.querySelector('.wordmark').setAttribute('aria-label', site.name + '，返回首页');
   document.getElementById('copyright-year').textContent = site.updated.slice(0, 4);
   if (!site.exampleContent) document.querySelector('.footer-bottom small').hidden = true;
-  let theme = 'light';
-  try { const savedTheme = localStorage.getItem('letters-from-lin-theme'); if (savedTheme === 'dark' || savedTheme === 'light') theme = savedTheme; } catch (_) {}
-  applyTheme(theme, false);
-  themeButton.addEventListener('click', function () { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true); });
   window.addEventListener('hashchange', function () { routePage(false); });
   window.addEventListener('scroll', function () {
     if (scrollQueued) return;
