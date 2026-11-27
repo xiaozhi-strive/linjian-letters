@@ -16,7 +16,7 @@
   function applyTheme() {
     const theme = preference === 'system' ? (systemTheme.matches ? 'dark' : 'light') : preference;
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#1c1d1f' : '#faf9f6';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#202720' : '#f8f5ed';
     const button = document.getElementById('theme-toggle');
     if (button) {
       const label = theme === 'dark' ? '切换浅色模式' : '切换深色模式';

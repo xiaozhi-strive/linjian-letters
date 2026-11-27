@@ -41,28 +41,54 @@
       (options.excerpt ? '<span class="favorite-mark" aria-hidden="true">✧</span>' : '<span class="post-category">' + esc(post.category) + '</span>' + icon('arrow', 'row-arrow')) + '</span></li>';
   }
   function illustration() {
-    return '<svg class="intro-illustration" viewBox="0 0 160 170" fill="none" aria-hidden="true">' +
-      '<circle cx="83" cy="80" r="58" stroke="currentColor" stroke-width=".6" opacity=".23"/><path d="M25 144c32-5 71-6 109-1M48 142V84m0 28-17-20m17 11 18-24M93 140V50m0 38-22-25m22 13 18-26m-18 57 31-25" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>' +
-      '<path d="M93 29c-16 8-24 20-22 34 12-2 22-14 22-34Zm3 14c16-2 28 3 33 12-11 7-26 2-33-12ZM48 62C34 66 27 77 31 91c12-4 18-15 17-29Zm2 20c12-6 22-5 28 4-8 8-19 9-28-4ZM93 101c14-17 27-20 38-16-4 14-19 23-38 16Z" fill="currentColor" opacity=".12" stroke="currentColor" stroke-width="1"/>' +
-      '<path d="M37 136c5-5 10-5 15-2m24 6c6-6 13-6 19-2m-31-20 6-9m52 19-4-10" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><circle cx="130" cy="29" r="9" stroke="currentColor" stroke-width=".8" opacity=".4"/>' +
-      '<text x="79" y="164" text-anchor="middle" fill="currentColor" font-size="7" font-family="Georgia,serif" font-style="italic" letter-spacing="1">let things grow.</text></svg>';
+    return '<svg class="forest-print" viewBox="0 0 420 210" fill="none" aria-hidden="true">' +
+      '<path class="print-ground" d="M0 0h420v210H0z"/><circle class="print-sun" cx="292" cy="65" r="27"/>' +
+      '<g stroke="currentColor" stroke-width="1" opacity=".24"><path d="M16 116Q87 41 163 99T302 100T407 101M16 125Q88 53 163 108T302 109T407 110M16 134Q88 65 163 117T302 118T407 119"/><path d="M19 180H401M19 186H401M19 192H401"/></g>' +
+      '<path d="M0 153Q68 119 129 145T247 151T420 144V210H0Z" fill="currentColor" opacity=".08"/>' +
+      '<g fill="currentColor"><path d="M73 35 55 73h11L43 113h17l-27 43h80l-26-43h16L81 73h10Z"/><path d="M134 69 120 98h8l-19 34h12l-19 31h64l-20-31h13l-18-34h8Z"/><path d="M348 54 331 88h11l-23 36h16l-23 39h73l-24-39h15l-22-36h10Z"/></g>' +
+      '<g class="print-cuts" stroke-width="1.4"><path d="M73 55v119m0-89L61 76m12 35-20-17m20 47-25-20m25-27 10-10m-10 39 18-16m43-24v91m0-63-10-9m10 33-15-14m15 29 18-16m196-64v106m0-72-12-11m12 36-21-17m21 44-25-18m25-47 9-8m-9 39 15-13"/></g>' +
+      '<path d="M68 157v23m10-23v23m53-18v16m7-16v16m207-15v18m6-18v18" stroke="currentColor" stroke-width="3"/>' +
+      '<path d="M160 210c86-26 105-38 72-49-24-8-12-17 21-27" class="print-path" stroke-width="17"/>' +
+      '<path d="M156 210c86-26 105-38 72-49-24-8-12-17 21-27" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".5"/>' +
+      '<path d="M194 56q6-5 12 0 6-5 12 0m-38 15q4-4 9 0 4-4 9 0" stroke="currentColor" stroke-width="1.4"/>' +
+      '<g stroke="currentColor" opacity=".4"><path d="M9 17h12M15 11v12m384-6h12m-6-6v12M9 195h12m-6-6v12m384-6h12m-6-6v12"/></g></svg>';
+  }
+
+  function journalRow(post, index) {
+    return '<li class="journal-row"><span class="journal-number" aria-hidden="true">' + String(index + 1).padStart(2, '0') + '</span><div class="journal-entry">' +
+      '<div class="journal-entry-meta"><time datetime="' + esc(post.date) + '">' + readDate(post.date) + '</time><span>' + esc(post.category) + '</span>' +
+      (index === 0 ? '<span class="new-label">新写的</span>' : '') + '</div><h3><a href="' + postHref(post) + '">' + esc(post.title) +
+      '</a></h3><p>' + esc(post.excerpt) + '</p></div><span class="journal-readtime">' + post.minutes + ' MIN' + icon('up-right') + '</span></li>';
   }
 
   function homePage() {
     const featured = posts.filter(function (post) { return post.featured; }).slice(0, 3);
-    return '<div class="page home-page"><section class="introduction" aria-labelledby="home-heading"><div class="intro-heading"><div><span class="eyebrow">A SMALL CORNER OF THE INTERNET</span>' +
-      '<h1 id="home-heading" tabindex="-1">保持好奇，<br><em>慢慢生活。</em></h1></div>' + illustration() + '</div>' +
-      '<div class="intro-copy">' + site.intro.map(function (paragraph) { return '<p>' + esc(paragraph) + '</p>'; }).join('') +
-      '<p>初次见面，不妨从<a class="inline-link" href="#/writing?category=精选">几篇喜欢的文章</a>开始。也可以看看，<a class="inline-link" href="#/now">我此刻在做什么</a>。</p></div>' +
-      '<div class="intro-signoff"><span class="signature">' + esc(site.author) + '</span><span>写于 ' + esc(site.location) + '，一个寻常的日子</span></div></section>' +
-      '<section class="home-section">' + sectionTitle('01', '最近写的', '#/writing', '全部文章') +
-      '<ul class="post-list">' + posts.slice(0, 5).map(function (post, index) { return postRow(post, { newest: index === 0 }); }).join('') + '</ul></section>' +
+    const latest = posts[0];
+    const letter = latest ? '<a class="lead-letter" href="' + postHref(latest) + '" aria-label="阅读最新来信：' + esc(latest.title) + '">' +
+      '<div class="letter-postage"><span class="letter-issue">LETTER No. ' + String(posts.length).padStart(2, '0') + '<small>寄给偶尔路过的你</small></span>' +
+      '<span class="postmark" aria-hidden="true">LETTERS FROM LIN<br><b>' + latest.date.slice(0, 7).replace('-', ' · ') + '</b></span><span class="letter-stamp" aria-hidden="true">' + icon('leaf') + '<small>林间邮局</small></span></div>' +
+      '<figure class="letter-art">' + illustration() + '<figcaption>A LITTLE ROOM TO WANDER.</figcaption></figure>' +
+      '<div class="letter-copy"><span class="eyebrow">最新来信 / ' + esc(latest.category) + '</span><h2>' + esc(latest.title) + '</h2><p>' + esc(latest.excerpt) + '</p>' +
+      '<div class="letter-bottom"><span>' + readDate(latest.date) + ' · ' + latest.minutes + ' 分钟阅读</span><span class="letter-open">拆开这封信' + icon('up-right') + '</span></div></div></a>' : '';
+    return '<div class="page home-page"><div class="journal-meta"><span>一个认真生活的人的小站</span><span><i class="now-dot" aria-hidden="true"></i>' + esc(site.location) + ' · EST. 2026</span></div>' +
+      '<section class="introduction" aria-labelledby="home-heading"><div class="intro-main"><span class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>A SMALL CORNER OF THE INTERNET</span>' +
+      '<h1 id="home-heading" tabindex="-1">保持好奇，<br><em>慢慢生活。</em></h1><p class="intro-lead">' + esc(site.intro[0] || site.description) + '</p>' +
+      '<div class="intro-actions"><a class="primary-button" href="' + (latest ? postHref(latest) : '#/writing') + '">读一封来信' + icon('arrow') + '</a><a class="more-link" href="#/now">我此刻在做什么' + icon('up-right') + '</a></div>' +
+      '<div class="intro-signoff"><span class="signature">' + esc(site.author) + '</span><span>写于 ' + esc(site.location) + '，一个寻常的日子</span></div></div>' + letter + '</section>' +
+      '<details class="author-note"><summary><span><span class="micro-label">BEHIND THE LETTERS</span>关于写信的人</span><span class="details-plus" aria-hidden="true">+</span></summary><div class="intro-copy">' +
+      site.intro.slice(1).map(function (paragraph) { return '<p>' + esc(paragraph) + '</p>'; }).join('') +
+      '<p>初次见面，不妨从<a class="inline-link" href="#/writing?category=精选">几篇喜欢的文章</a>开始。也可以看看，<a class="inline-link" href="#/now">我此刻在做什么</a>。</p></div></details>' +
+      '<div class="journal-layout"><section class="home-section latest-section">' + sectionTitle('01', '最近写的', '#/writing', '全部文章') +
+      '<ul class="journal-list">' + posts.slice(0, 5).map(journalRow).join('') + '</ul></section>' +
+      '<aside class="journal-sidebar" aria-label="此刻的生活片段"><section class="sidebar-note"><span class="micro-label"><span class="now-dot" aria-hidden="true"></span>此刻 / NOW</span><h3>做一些小东西，<br>过一些慢日子。</h3>' +
+      '<p>散步、阅读，给生活留一点空白。</p><a class="more-link" href="#/now">看看最近的我' + icon('up-right') + '</a><span class="sidebar-date">更新于 ' + readDate(site.updated) + '</span></section>' +
+      '<section class="sidebar-reading"><span class="micro-label">正在读 / ON MY DESK</span><div class="reading-book" aria-hidden="true"><span>READING NOTES</span><b>' + esc(site.now.book.replace(/[《》]/g, '')) + '</b>' + icon('leaf') + '<small>THE ART OF LIVING SLOWLY</small></div>' +
+      '<h3>' + esc(site.now.book) + '</h3><p>读得很慢，偶尔停下来想一会儿。</p><a class="more-link" href="#/writing?category=阅读">一些阅读笔记' + icon('up-right') + '</a></section></aside></div>' +
       '<section class="home-section featured-section">' + sectionTitle('02', '想与你分享', '#/writing?category=精选', '更多精选') +
-      '<p class="section-description">如果你不知道从哪里读起，就从这里开始吧。</p><ul class="post-list featured-list">' + featured.map(function (post) { return postRow(post, { excerpt: true }); }).join('') + '</ul></section>' +
-      '<section class="now-preview" aria-label="此刻的生活片段"><div class="now-preview-cell"><span class="micro-label"><span class="now-dot"></span>此刻 / NOW</span><h3>做一些小东西，过一些慢日子。</h3>' +
-      '<p>散步、阅读，给生活留一点空白。</p><a class="more-link" href="#/now">看看最近的我' + icon('up-right') + '</a></div><div class="now-preview-cell"><span class="micro-label">正在读 / ON MY DESK</span><h3>' + esc(site.now.book) +
-      '</h3><p>读得很慢，偶尔停下来想一会儿。</p><a class="more-link" href="#/writing?category=阅读">一些阅读笔记' + icon('up-right') + '</a></div></section>' +
-      '<div class="closing-note"><p>Words find their way. So do we.</p><a class="more-link" href="#/subscribe">下一封来信，见' + icon('arrow') + '</a></div></div>';
+      '<p class="section-description">如果你不知道从哪里读起，就从这里开始吧。</p><ul class="selected-letters">' + featured.map(function (post, index) {
+        return '<li><a class="selected-letter" href="' + postHref(post) + '"><span class="selected-meta"><span>' + esc(post.category) + '</span><span>0' + (index + 1) + '</span></span><h3>' + esc(post.title) + '</h3><p>' + esc(post.excerpt) + '</p><span class="selected-footer">' + post.minutes + ' 分钟，慢慢读' + icon('arrow') + '</span></a></li>';
+      }).join('') + '</ul></section>' +
+      '<section class="closing-note" aria-label="下一封来信"><span class="closing-mark" aria-hidden="true">' + icon('mail') + '</span><div><span class="eyebrow">WORDS FIND THEIR WAY. SO DO WE.</span><h2>下一封来信，见。</h2><p>不必时常刷新，让文字在合适的时候与你相遇。</p></div><a class="primary-button" href="#/subscribe">订阅来信' + icon('arrow') + '</a></section></div>';
   }
   function writingPage(routeQuery) {
     const params = new URLSearchParams(routeQuery);
@@ -163,7 +189,8 @@
       '<div class="prose"><p>「' + esc(site.name) + '」是一座以文字为中心的个人网站。这里收集日常观察、阅读笔记与行走见闻，希望每一次路过，都能让人放慢一点。</p>' +
       '<h2>简单一点，长久一点</h2><p>这个小站喜欢清楚的文字、舒服的行距和恰到好处的留白。你可以按自己的节奏阅读，想离开时就轻轻合上。</p>' +
       (site.exampleContent ? '<h2>关于示例内容</h2><p>当前作者「' + esc(site.author) + '」、城市、个人经历、文章与邮箱均为演示内容，方便你预览和替换。邮件订阅仅校验输入，不保存地址、不发送邮件；网站只在当前浏览器保存阅读主题偏好。</p>' : '') +
-      '<h2>灵感与致谢</h2><p>页面的信息结构和阅读氛围参考了<a href="https://anpingwhale.com/" target="_blank" rel="noopener noreferrer">许安平的个人博客 ↗</a>。本站采用原创文字与植物线稿，并加入适合这个小站的归档、搜索与阅读交互。</p></div>' +
+      '<h2>灵感与致谢</h2><p>页面的信息结构和阅读氛围参考了<a href="https://anpingwhale.com/" target="_blank" rel="noopener noreferrer">许安平的个人博客 ↗</a>。本站采用原创文字与植物线稿，并加入适合这个小站的归档、搜索与阅读交互。</p>' +
+      '<p>这一版的视觉参考了 VibeFather 的<a href="https://vibefather.ai/templates/personal-blog-website" target="_blank" rel="noopener noreferrer">Personal Blog Website</a>、<a href="https://vibefather.ai/templates/newsletter-landing-page" target="_blank" rel="noopener noreferrer">Newsletter Landing Page</a>与<a href="https://vibefather.ai/templates/copywriter-portfolio-website" target="_blank" rel="noopener noreferrer">Copywriter Portfolio Website</a>：借用文学杂志的留白、信笺的细节与文字的层次，保留属于这里的中文内容和阅读节奏。参考设计以 CC BY-NC 4.0 授权。</p></div>' +
       '<ul class="about-list"><li><span>写作与生活</span><span>保持好奇，慢慢生活。</span></li><li><span>最近更新</span><span>' + readDate(site.updated) + '</span></li><li><span>找到作者</span><span><a href="#/contact">给我写一封信 ↗</a></span></li></ul></div>';
   }
   function notFoundPage() {
