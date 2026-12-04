@@ -1,0 +1,17 @@
+{
+  "name": "xiaoji-letters",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小鸡来信 · 个人主页与 QQ 邮件订阅申请",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "mail:verify": "node --env-file-if-exists=.env scripts/verify-mail.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.3"
+  }
+}

@@ -3,6 +3,8 @@
 (function () {
   const site = window.PERSONAL_SITE;
   if (!site) return;
+  const mail = window.XiaojiMail;
+  const emailAddress = mail.contactEmail(site.email);
   const posts = site.posts.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
   const postMap = new Map(posts.map(function (post) { return [post.slug, post]; }));
   const main = document.getElementById('main');
@@ -24,6 +26,7 @@
     return '<svg class="icon' + (className ? ' ' + className : '') + '" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
   }
   function postHref(post) { return '#/post/' + encodeURIComponent(post.slug); }
+  function logoImage() { return '<img src="' + esc(site.logo) + '" alt="" width="48" height="48">'; }
   function readDate(date) { return date.replace(/-/g, '.'); }
   function sectionTitle(number, title, link, label) {
     return '<div class="section-title"><h2><span class="section-index">' + number + '</span>' + title + '</h2>' +
@@ -66,7 +69,7 @@
     const latest = posts[0];
     const letter = latest ? '<a class="lead-letter" href="' + postHref(latest) + '" aria-label="阅读最新来信：' + esc(latest.title) + '">' +
       '<div class="letter-postage"><span class="letter-issue">LETTER No. ' + String(posts.length).padStart(2, '0') + '<small>寄给偶尔路过的你</small></span>' +
-      '<span class="postmark" aria-hidden="true">LETTERS FROM LIN<br><b>' + latest.date.slice(0, 7).replace('-', ' · ') + '</b></span><span class="letter-stamp" aria-hidden="true">' + icon('leaf') + '<small>林间邮局</small></span></div>' +
+      '<span class="postmark" aria-hidden="true">' + esc(site.subtitle) + '<br><b>' + latest.date.slice(0, 7).replace('-', ' · ') + '</b></span><span class="letter-stamp" aria-hidden="true">' + logoImage() + '<small>小鸡邮局</small></span></div>' +
       '<figure class="letter-art">' + illustration() + '<figcaption>A LITTLE ROOM TO WANDER.</figcaption></figure>' +
       '<div class="letter-copy"><span class="eyebrow">最新来信 / ' + esc(latest.category) + '</span><h2>' + esc(latest.title) + '</h2><p>' + esc(latest.excerpt) + '</p>' +
       '<div class="letter-bottom"><span>' + readDate(latest.date) + ' · ' + latest.minutes + ' 分钟阅读</span><span class="letter-open">拆开这封信' + icon('up-right') + '</span></div></div></a>' : '';
@@ -161,15 +164,15 @@
           (section.paragraphs || []).map(function (paragraph) { return '<p>' + esc(paragraph) + '</p>'; }).join('') +
           (section.quote ? '<blockquote>' + esc(section.quote) + '</blockquote>' : '') + '</section>';
       }).join('') + '</div><div class="article-end" aria-hidden="true">· · ·</div>' +
-      '<aside class="article-author"><span class="author-avatar" aria-hidden="true">' + esc(site.author.slice(-1)) + '</span><div><strong>写字的人，' + esc(site.author) + '</strong><p>' + esc(site.description) + '</p></div></aside>' +
+      '<aside class="article-author"><span class="author-avatar" aria-hidden="true">' + logoImage() + '</span><div><strong>写字的人，' + esc(site.author) + '</strong><p>' + esc(site.description) + '</p></div></aside>' +
       '<div class="article-utilities"><button class="utility-button" type="button" data-copy-article>' + icon('copy') + '复制文章链接</button><a class="more-link" href="#/subscribe">喜欢这些文字？订阅来信' + icon('arrow') + '</a></div>' +
       '<div class="reading-next"><span class="eyebrow">READ A LITTLE MORE</span><a href="' + postHref(next) + '">' + esc(next.title) + icon('arrow') + '</a></div></article>';
   }
   function subscribePage() {
     return '<div class="page subscribe-page">' + titleMarkup('LET THE WORDS COME TO YOU', '订阅来信', '不必时常刷新，也不必担心错过。<br>让新写下的文字，在合适的时候与你相遇。') +
       '<section class="subscribe-panel"><span class="letter-symbol" aria-hidden="true">' + icon('mail') + '</span><h2>一封不定期的信</h2><p>关于日常的观察、读过的书和走过的路。<br>更新不多，每一封都慢慢写。</p>' +
-      '<form class="subscribe-form" id="subscribe-form" novalidate><label for="subscriber-email">你的邮箱</label><div class="subscribe-input-row"><input id="subscriber-email" name="email" type="email" placeholder="you@example.com" maxlength="254" required autocomplete="off" aria-describedby="subscribe-hint email-error">' +
-      '<button class="primary-button" type="submit">体验订阅' + icon('arrow') + '</button></div><p id="email-error" class="field-error" hidden></p><p class="demo-hint" id="subscribe-hint">当前为订阅演示，可填写示例邮箱。不会保存地址或发送邮件。</p><div class="form-feedback" id="subscribe-feedback" role="status" aria-live="polite" hidden></div></form></section>' +
+      '<form class="subscribe-form" id="subscribe-form" novalidate><label for="subscriber-email">你的邮箱</label><div class="subscribe-input-row"><input id="subscriber-email" name="email" type="email" placeholder="you@example.com" maxlength="254" required autocomplete="email" aria-describedby="subscribe-hint email-error">' +
+      '<button class="primary-button" type="submit">申请订阅' + icon('arrow') + '</button></div><input type="text" name="website" class="subscription-trap" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="subscription-consent"><input type="checkbox" name="consent" required>我愿意接收小鸡来信，知道可以回复邮件退订。</label><p id="email-error" class="field-error" role="alert" hidden></p><p class="demo-hint" id="subscribe-hint">申请会发送给小鸡，由小鸡回复确认。邮箱仅用于订阅沟通；收到确认回复后开始接收来信。</p><div class="form-feedback" id="subscribe-feedback" role="status" aria-live="polite" hidden></div></form></section>' +
       '<section class="rss-section"><h2>' + icon('rss') + '用 RSS，按自己的节奏阅读</h2><p>喜欢用阅读器的你，也可以将这些文章带走。下面的文件包含本站全部 ' + posts.length + ' 篇文章的全文与原文链接。</p>' +
       '<div class="rss-actions"><button class="utility-button" type="button" data-download-rss>' + icon('rss') + '下载 RSS 文件</button><a class="more-link" href="#/writing">先看看全部文章' + icon('arrow') + '</a></div>' +
       '<p class="rss-file-note">当前导出的是静态 RSS 快照。要持续接收更新，需要发布网站并配置公开的订阅地址。</p>' +
@@ -179,16 +182,15 @@
   function contactPage() {
     return '<div class="page contact-page">' + titleMarkup('SAY HELLO, STAY A WHILE', '联系', '互联网上有很多擦肩而过。<br>如果愿意，我们可以从一句「你好」开始。') +
       '<p class="contact-quote">来聊聊吧，<br>不一定要有一个很重要的理由。</p><div class="prose"><p>可以是你最近读到的一本好书，一条值得散步的小路，或者读完某篇文章后想说的话。我也乐意聊设计、创作，以及那些还没有标准答案的问题。</p></div>' +
-      '<div class="contact-actions"><p class="contact-label">DROP ME A LINE</p><div class="email-row"><span class="email-address" id="contact-email">' + esc(site.email) + '</span><button class="utility-button" type="button" data-copy-email>' + icon('copy') + '复制邮箱</button></div>' +
-      '<p class="contact-example">' + (site.exampleContent ? '这是示例邮箱，暂不接收来信。替换为你的真实地址后即可使用。' : '通常会在空闲时认真回复。长信也欢迎，慢一点也没关系。') + '</p>' +
-      (site.exampleContent ? '' : '<a class="mail-link" href="mailto:' + esc(site.email) + '">打开邮件应用' + icon('up-right') + '</a>') + '</div>' +
+      '<div class="contact-actions"><p class="contact-label">DROP ME A LINE</p>' + (emailAddress ? '<div class="email-row"><a class="email-address" id="contact-email" href="mailto:' + esc(emailAddress) + '">' + esc(emailAddress) + '</a><button class="utility-button" type="button" data-copy-email>' + icon('copy') + '复制邮箱</button></div>' +
+      '<p class="contact-example">通常会在空闲时认真回复。长信也欢迎，慢一点也没关系。</p><a class="mail-link" href="mailto:' + esc(emailAddress) + '?subject=' + encodeURIComponent('写给小鸡的一封信') + '">打开邮件应用' + icon('up-right') + '</a><p class="demo-hint">没有设置邮件应用？复制邮箱地址，到 QQ 邮箱网页版或你常用的邮箱写信即可。</p>' : '<p class="contact-example">联系邮箱暂未开放，请稍后再来看看。</p>') + '</div>' +
       '<div class="contact-topics"><section><h2>关于合作</h2><p>对认真、有意思的小项目保持开放。来信时可以简单介绍你的想法、时间安排，以及希望一起完成的事情。</p></section><section><h2>关于这个网站</h2><p>如果发现错字或遇到阅读问题，也欢迎告诉我。这个小站会慢慢生长。</p><a class="inline-link" href="#/about">了解这个小站</a></section></div></div>';
   }
   function aboutPage() {
     return '<div class="page about-page">' + titleMarkup('ABOUT THIS LITTLE SPACE', '关于这个小站', '给文字一个安静的地方，也给自己留一扇窗。') +
       '<div class="prose"><p>「' + esc(site.name) + '」是一座以文字为中心的个人网站。这里收集日常观察、阅读笔记与行走见闻，希望每一次路过，都能让人放慢一点。</p>' +
       '<h2>简单一点，长久一点</h2><p>这个小站喜欢清楚的文字、舒服的行距和恰到好处的留白。你可以按自己的节奏阅读，想离开时就轻轻合上。</p>' +
-      (site.exampleContent ? '<h2>关于示例内容</h2><p>当前作者「' + esc(site.author) + '」、城市、个人经历、文章与邮箱均为演示内容，方便你预览和替换。邮件订阅仅校验输入，不保存地址、不发送邮件；网站只在当前浏览器保存阅读主题偏好。</p>' : '') +
+      (site.exampleContent ? '<h2>关于示例内容</h2><p>部分个人经历与文章仍为示例内容，会陆续替换。网站在当前浏览器保存阅读主题偏好；提交订阅申请时，邮箱会发送给小鸡用于订阅沟通。</p>' : '') +
       '<h2>灵感与致谢</h2><p>页面的信息结构和阅读氛围参考了<a href="https://anpingwhale.com/" target="_blank" rel="noopener noreferrer">许安平的个人博客 ↗</a>。本站采用原创文字与植物线稿，并加入适合这个小站的归档、搜索与阅读交互。</p>' +
       '<p>这一版的视觉参考了 VibeFather 的<a href="https://vibefather.ai/templates/personal-blog-website" target="_blank" rel="noopener noreferrer">Personal Blog Website</a>、<a href="https://vibefather.ai/templates/newsletter-landing-page" target="_blank" rel="noopener noreferrer">Newsletter Landing Page</a>与<a href="https://vibefather.ai/templates/copywriter-portfolio-website" target="_blank" rel="noopener noreferrer">Copywriter Portfolio Website</a>：借用文学杂志的留白、信笺的细节与文字的层次，保留属于这里的中文内容和阅读节奏。参考设计以 CC BY-NC 4.0 授权。</p></div>' +
       '<ul class="about-list"><li><span>写作与生活</span><span>保持好奇，慢慢生活。</span></li><li><span>最近更新</span><span>' + readDate(site.updated) + '</span></li><li><span>找到作者</span><span><a href="#/contact">给我写一封信 ↗</a></span></li></ul></div>';
@@ -296,7 +298,7 @@
     const blob = new Blob([xml], { type: 'application/rss+xml;charset=utf-8' });
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = objectUrl; link.download = 'letters-from-lin.xml';
+    link.href = objectUrl; link.download = 'letters-from-xiaoji.xml';
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 10000);
     showToast('RSS 快照已生成，包含 ' + posts.length + ' 篇文章。');
@@ -305,7 +307,7 @@
   document.querySelectorAll('[data-site-name]').forEach(function (node) { node.textContent = site.name; });
   document.querySelectorAll('[data-site-subtitle]').forEach(function (node) { node.textContent = site.subtitle; });
   document.querySelectorAll('[data-author]').forEach(function (node) { node.textContent = site.author; });
-  document.querySelector('.brand-sign').textContent = site.author.slice(-1);
+  document.querySelector('.brand-sign').innerHTML = logoImage();
   document.querySelector('.wordmark').setAttribute('aria-label', site.name + '，返回首页');
   document.getElementById('copyright-year').textContent = site.updated.slice(0, 4);
   if (!site.exampleContent) document.querySelector('.footer-bottom small').hidden = true;
@@ -355,23 +357,44 @@
       const candidates = pool.length ? pool : posts;
       if (candidates.length) location.hash = postHref(candidates[Math.floor(Math.random() * candidates.length)]).slice(1);
     } else if (button.hasAttribute('data-copy-article')) copyText(location.href, '文章链接已复制。');
-    else if (button.hasAttribute('data-copy-email')) copyText(site.email, site.exampleContent ? '示例邮箱已复制。' : '邮箱地址已复制。');
+    else if (button.hasAttribute('data-copy-email') && emailAddress) copyText(emailAddress, '邮箱地址已复制。');
     else if (button.hasAttribute('data-download-rss')) downloadRss();
   });
-  main.addEventListener('submit', function (event) {
+  main.addEventListener('submit', async function (event) {
     if (event.target.id !== 'subscribe-form') return;
     event.preventDefault();
-    const input = document.getElementById('subscriber-email');
+    const form = event.target;
+    if (form.dataset.sending === 'true') return;
+    const input = form.querySelector('#subscriber-email');
     const value = input.value.trim();
     const error = document.getElementById('email-error');
+    input.value = value;
+    const feedback = form.querySelector('#subscribe-feedback');
+    feedback.hidden = true;
     if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || !input.validity.valid) {
       error.textContent = '请填写完整的邮箱地址，例如 you@example.com。';
       error.hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); return;
     }
-    error.hidden = true; input.removeAttribute('aria-invalid'); input.value = '';
-    const feedback = document.getElementById('subscribe-feedback');
-    feedback.innerHTML = '<strong>' + icon('check') + '订阅流程体验完成。</strong><p>邮箱输入已清除。本次没有保存地址、发送邮件或创建实际订阅。你可以下载 RSS 快照阅读文章。</p>';
-    feedback.hidden = false;
+    const consent = form.elements.consent;
+    if (!consent.checked) {
+      error.textContent = '请先勾选同意接收来信；你可以随时回复邮件退订。';
+      error.hidden = false; consent.focus(); return;
+    }
+    error.hidden = true; input.removeAttribute('aria-invalid');
+    const button = form.querySelector('button[type="submit"]');
+    const label = button.innerHTML;
+    form.dataset.sending = 'true'; form.setAttribute('aria-busy', 'true');
+    button.disabled = true; input.disabled = true; consent.disabled = true;
+    button.textContent = '正在提交…';
+    const result = await mail.sendSubscription(site.subscriptionEndpoint || 'api/subscribe', {email:value,consent:true,website:form.elements.website.value});
+    form.dataset.sending = 'false'; form.removeAttribute('aria-busy');
+    button.disabled = false; input.disabled = false; consent.disabled = false; button.innerHTML = label;
+    if (!form.isConnected) return;
+    if (result.ok) {
+      form.reset(); feedback.textContent = result.message; feedback.hidden = false;
+    } else {
+      error.textContent = result.message; error.hidden = false;
+    }
   });
   routePage(true);
 })();

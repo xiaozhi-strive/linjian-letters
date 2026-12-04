@@ -1,6 +1,12 @@
 .git/
 .gitignore
 README.md
+MAIL-SETUP.md
+KNOWN-ISSUES.md
+DESIGN-NOTES.md
+tests/
+scripts/
+server.cjs
 *.log
 .env*
 node_modules/

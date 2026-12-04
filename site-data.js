@@ -1,17 +1,19 @@
 // Replace the example profile and articles here. Text fields do not require HTML.
 window.PERSONAL_SITE = {
-  name: '林间来信',
-  subtitle: 'LETTERS FROM LIN',
-  author: '林屿',
-  email: 'hello@example.com',
-  location: '杭州',
+  name: '小鸡来信',
+  subtitle: 'LETTERS FROM XIAOJI',
+  author: '小鸡',
+  logo: 'assets/xiaoji-logo.jpg',
+  email: '1813600380@qq.com',
+  subscriptionEndpoint: 'api/subscribe',
+  location: '长沙',
   description: '写日常，记见闻。在一个小小的角落里，保持好奇，慢慢生活。',
-  updated: '2026-11-25',
+  updated: '2026-12-04',
   exampleContent: true,
   // Set to the deployed homepage URL to generate public article links in RSS.
   siteUrl: '',
   intro: [
-    '你好呀，我是林屿。一个喜欢散步、读书，也喜欢把日子写下来的人。',
+    '你好呀，我是小鸡。一个喜欢散步、读书，也喜欢把日子写下来的人。',
     '白天，我和设计、产品与一些尚未成形的想法打交道；到了晚上，就把注意力交还给书页、音乐和窗外的风。',
     '这里没有很宏大的叙事。只是一些走过的路、翻过的书，以及生活留给我的小小回声。如果刚好有一句话让你停下来，那么我们就算认识了。'
   ],
